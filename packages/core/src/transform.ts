@@ -150,7 +150,11 @@ async function transformImports(
  * @param id Resolved id of the file.
  */
 function requiresTransform(ctx: Context, id: string) {
-  const extension = id.split('.').pop()!;
+  // Vite appends request metadata to module ids, including `?worker_file&type=module` for module Workers.
+  const extension = id
+    .replace(/[?#].*$/, '')
+    .split('.')
+    .pop()!;
   const isIgnored = ctx.options.ignorePatterns.some((pattern) => id.match(pattern));
   return !isIgnored && ctx.options.extensions.includes(extension);
 }

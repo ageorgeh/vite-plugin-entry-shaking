@@ -99,3 +99,24 @@ describe('createEntryShakingPlugin handleHotUpdate', () => {
     expect(send).not.toHaveBeenCalled();
   });
 });
+
+describe('createEntryShakingPlugin transform', () => {
+  it('rewrites entry imports from Vite module Worker requests', async () => {
+    const entryId = await resolveUnitEntry('entry-a');
+    const moduleId = await resolveUnitEntry('entry-a/modules/A.ts');
+    const { post: plugin, minimalPluginContext } = await setupEntryShakingPlugin([entryId]);
+
+    if (typeof plugin.transform !== 'function') {
+      throw new Error('Expected test plugin to expose a transform hook');
+    }
+
+    const result = await plugin.transform.bind(
+      minimalPluginContext as unknown as ThisParameterType<typeof plugin.transform>
+    )(
+      "import { A_MODULE_A } from '@mocks/entry-a';",
+      '/path/to/fingerprint.worker.ts?worker_file&type=module'
+    );
+
+    expect(result).toBe(`import { default as A_MODULE_A } from '${moduleId}';`);
+  });
+});
