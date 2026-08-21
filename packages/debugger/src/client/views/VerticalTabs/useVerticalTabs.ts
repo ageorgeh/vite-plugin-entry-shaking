@@ -1,4 +1,4 @@
-import type { Ref } from 'vue';
+import type { ShallowRef } from 'vue';
 import { computed, ref, watchEffect } from 'vue';
 import { isComponentInstance } from '#utils';
 import type { ButtonInstance } from '@components/Button/Button.types';
@@ -7,12 +7,12 @@ import type { VerticalTab, VerticalTabsProps } from './VerticalTabs.types';
 
 export function useVerticalTabs(
   props: VerticalTabsProps,
-  tabs: Ref<(ButtonInstance | HTMLButtonElement | null)[]>,
+  tabs: Readonly<ShallowRef<ButtonInstance[] | null>>
 ) {
   const activeTabId = props.activeTabId
     ? Math.max(
         0,
-        props.tabs.findIndex((tab) => tab.id === props.activeTabId),
+        props.tabs.findIndex((tab) => tab.id === props.activeTabId)
       )
     : 0;
   const menuItems = ref<(HTMLButtonElement | null)[]>([]);
@@ -25,22 +25,18 @@ export function useVerticalTabs(
   };
 
   watchEffect(() => {
-    menuItems.value = tabs.value.map((item) =>
-      isComponentInstance(item) ? item!.reference : item,
+    menuItems.value = (tabs.value ?? []).map((item) =>
+      isComponentInstance(item) ? item!.reference : item
     );
   });
   return { ids, menu, tablistWidth, setActiveTab };
 }
 
-export function useVerticalTabsIds(props: VerticalTabsProps) {
+function useVerticalTabsIds(props: VerticalTabsProps) {
   const prefix = computed(() => `tabs_${props.id}`);
   const getTabId = (tabId: VerticalTab['id']) => `${prefix.value}_${tabId}`;
   const getTabPanelId = (tabId: VerticalTab['id']) => `${getTabId(tabId)}_tab`;
   const getTabButtonId = (tabId: VerticalTab['id']) => `${getTabId(tabId)}_btn`;
 
-  return {
-    getTabId,
-    getTabPanelId,
-    getTabButtonId,
-  };
+  return { getTabId, getTabPanelId, getTabButtonId };
 }

@@ -3,8 +3,11 @@
     "target": "ESNext",
     "module": "ESNext",
     "esModuleInterop": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "noImplicitAny": true,
     "skipLibCheck": true,
@@ -22,7 +25,8 @@
       "@layout/*": ["./src/client/layout/*"],
       "@views/*": ["./src/client/views/*"],
       "@pages/*": ["./src/client/pages/*"],
-      "@styles/*": ["./src/client/styles/*"]
+      "@styles/*": ["./src/client/styles/*"],
+      "@workers/*": ["./src/client/workers/*"]
     }
   },
   "include": ["**/*", ".storybook/**/*"],

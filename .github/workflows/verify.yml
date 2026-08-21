@@ -2,35 +2,59 @@ name: Verify
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
-    name: Lint
+    name: Lint (oxlint)
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - name: Install node & pnpm dependencies
+      - name: Setup pnpm
         uses: ./.github/actions/install
 
-      - name: Lint code
+      - name: Lint code (oxlint)
         run: pnpm lint
 
-  test:
-    name: Test
+  format:
+    name: Format (oxfmt)
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - name: Install node & pnpm dependencies
+      - name: Setup pnpm
         uses: ./.github/actions/install
 
-      - name: Test
+      - name: Check formatting (oxfmt)
+        run: pnpm exec oxfmt --check .
+
+  test:
+    name: Test (vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: ./.github/actions/install
+
+      - name: Run tests (vitest)
         run: pnpm test
 
   build:
@@ -40,10 +64,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - name: Install node & pnpm dependencies
+      - name: Setup pnpm
         uses: ./.github/actions/install
 
-      - name: Build
+      - name: Build packages
         run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck

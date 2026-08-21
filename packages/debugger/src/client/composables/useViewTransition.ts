@@ -3,7 +3,8 @@ import { inject, onBeforeUnmount, onMounted } from 'vue';
 
 import { getElement } from '#utils';
 
-type AugmentedViewTransition = ViewTransition & { captured: Promise<void> };
+type Mutable<T> = { -readonly [P in keyof T]: T[P] };
+type AugmentedViewTransition = Mutable<ViewTransition & { captured: Promise<void> }>;
 type TransitionableElement = Ref<HTMLElement | null> | Ref<ComponentPublicInstance>;
 type ViewTransitionName = string;
 type ViewTransitionNameItem = Map<number, TransitionableElement>;
@@ -72,10 +73,7 @@ export function useViewTransition(options: UseViewTransitionOptions) {
     });
   }
 
-  return {
-    startViewTransition,
-    transition,
-  };
+  return { startViewTransition, transition };
 }
 
 function startViewTransition(callback?: () => Promise<void>): AugmentedViewTransition {
@@ -89,10 +87,11 @@ function startViewTransition(callback?: () => Promise<void>): AugmentedViewTrans
       updateCallbackDone: callbackPromise,
       ready: callbackPromise,
       finished: callbackPromise,
+      types: new Set(),
+      skipTransition: () => {},
     };
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (document.startViewTransition) {
     const capturedPromise = new Promise<void>((resolve) => {
       const cb = async () => {

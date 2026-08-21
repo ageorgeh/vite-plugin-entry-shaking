@@ -9,16 +9,13 @@ export const extensions = ['js', 'mjs', 'ts', 'mts', 'jsx', 'tsx'];
 const ignorePatterns = [/node_modules/];
 
 /** Default plugin options. */
-export const defaultOptions: FinalPluginOptions = {
+const defaultOptions: FinalPluginOptions = {
   targets: [],
   extensions,
   ignorePatterns,
   debug: false,
   maxWildcardDepth: 0,
-  diagnostics: {
-    definedWithinEntry: true,
-    maxDepthReached: true,
-  },
+  diagnostics: { definedWithinEntry: true, maxDepthReached: true },
 };
 
 /**

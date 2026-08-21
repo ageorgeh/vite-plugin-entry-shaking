@@ -4,14 +4,18 @@ import type { ParsedImportStatement } from './types';
  * Parses an import statement to extract default and named exports.
  * @param statement Import statement to parse.
  */
-export function parseImportStatement(statement: string): ParsedImportStatement {
+function parseImportStatement(statement: string): ParsedImportStatement {
   const output: ParsedImportStatement = {
     namedImports: [],
     defaultImports: [],
     wildcardImport: undefined,
   };
 
-  const [, , importContent] = /(im|ex)port\s+((.|\n)*)\s+from/.exec(statement) ?? [, , undefined];
+  const [, , importContent] = /(im|ex)port\s+((.|\n)*)\s+from/.exec(statement) ?? [
+    undefined,
+    undefined,
+    undefined,
+  ];
   return importContent ? methods.parseImportStatementContent(importContent) : output;
 }
 
@@ -19,7 +23,7 @@ export function parseImportStatement(statement: string): ParsedImportStatement {
  * Parses an import statement's content to extract default and named exports.
  * @param statement Import statement to parse.
  */
-export function parseImportStatementContent(importContent: string) {
+function parseImportStatementContent(importContent: string) {
   const output: ParsedImportStatement = {
     namedImports: [],
     defaultImports: [],
@@ -37,7 +41,7 @@ export function parseImportStatementContent(importContent: string) {
     output.wildcardImport = s.trim();
   };
 
-  const def = [, undefined];
+  const def = [undefined, undefined];
   const [namedImportsStatement, namedImportsContent] = /{([\s\S]*)}/.exec(importContent) ?? def;
   if (namedImportsStatement && namedImportsContent) {
     importContent = importContent.replace(namedImportsStatement, '');
@@ -71,16 +75,12 @@ export function parseImportStatementContent(importContent: string) {
  * Returns the import params of a single imported entity.
  * @param importString Import statement string.
  */
-export function parseImportParams(importString: string) {
+function parseImportParams(importString: string) {
   const [name, matchAlias] = importString.trim().split(/\s+as\s+/);
   const alias = matchAlias as string | undefined;
   return { name, alias };
 }
 
-const methods = {
-  parseImportStatementContent,
-  parseImportStatement,
-  parseImportParams,
-};
+const methods = { parseImportStatementContent, parseImportStatement, parseImportParams };
 
 export default methods;

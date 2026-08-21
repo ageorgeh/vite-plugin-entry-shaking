@@ -5,6 +5,7 @@ import { init, parse } from 'es-module-lexer';
 import type { Context } from './context';
 import ImportAnalyzer from './analyze-import';
 import { getCode } from './utils';
+import type { TransformData } from './types';
 
 /**
  * Transforms a candidate file only if needed.
@@ -16,7 +17,7 @@ import { getCode } from './utils';
 export async function transformIfNeeded(
   ctx: Context,
   id: string,
-  code: string,
+  code: string
 ): Promise<string | undefined> {
   ctx.logger.debug(`Processing file "${id}"`, undefined);
   const isCandidate = methods.requiresTransform(ctx, id);
@@ -30,7 +31,7 @@ export async function transformIfNeeded(
         return await methods.transformImportsIfNeeded(ctx, id, source);
       }
     },
-    true,
+    true
   );
 
   ctx.eventBus?.emit('increaseProcessTime', time);
@@ -45,10 +46,10 @@ export async function transformIfNeeded(
  * @param code Source code of the file.
  * @returns Transformed file content or undefined if it did not include relevant import.
  */
-export async function transformImportsIfNeeded(
+async function transformImportsIfNeeded(
   ctx: Context,
   id: string,
-  code: string,
+  code: string
 ): Promise<string | undefined> {
   const [imports, exports] = parse(code);
   const importedStr = `${imports.length} imports`;
@@ -73,21 +74,33 @@ export async function transformImportsIfNeeded(
 
   const { time, out } = await ctx.timer.measure(
     `Transforming file "${id}"`,
-    async () => await transform(ctx, id, code, imports, exports),
+    async () => await transform(ctx, id, code, imports, exports)
   );
-  ctx.hmr.registerEntryImporter(id, importedEntries);
 
-  ctx.eventBus?.emit('registerTransform', {
-    id,
+  ctx.hmr.registerEntryImporter(id, importedEntries);
+  const timestamp = Date.now();
+
+  registerTransform(ctx, {
+    id: `${id}?t=${timestamp}`,
     source: code,
     transformed: out ?? code,
     time,
-    timestamp: Date.now(),
+    timestamp,
     entriesMatched,
     potentialRequestsAvoided,
   });
 
   return out;
+}
+
+/**
+ * Registers a transform.
+ * @param ctx  _reference_ Plugin context.
+ * @param transformData Transform data to register.
+ */
+function registerTransform(ctx: Context, transformData: TransformData) {
+  ctx.transforms.set(transformData.id, transformData);
+  ctx.eventBus?.emit('registerTransform', transformData);
 }
 
 /**
@@ -98,12 +111,12 @@ export async function transformImportsIfNeeded(
  * @param imports File's list of parsed imports.
  * @param exports File's list of parsed exports.
  */
-export async function transformImports(
+async function transformImports(
   ctx: Context,
   id: string,
   code: string,
   imports: readonly ImportSpecifier[],
-  exports: readonly ExportSpecifier[],
+  exports: readonly ExportSpecifier[]
 ): Promise<string | undefined> {
   // We only need to transform file if it imports at least one of targets.
   await init;
@@ -123,7 +136,7 @@ export async function transformImports(
         entry,
         resolvedImport,
         startPosition,
-        endPosition,
+        endPosition
       );
     }
   }
@@ -136,7 +149,7 @@ export async function transformImports(
  * @param ctx _reference_ Plugin context.
  * @param id Resolved id of the file.
  */
-export function requiresTransform(ctx: Context, id: string) {
+function requiresTransform(ctx: Context, id: string) {
   const extension = id.split('.').pop()!;
   const isIgnored = ctx.options.ignorePatterns.some((pattern) => id.match(pattern));
   return !isIgnored && ctx.options.extensions.includes(extension);
@@ -148,10 +161,10 @@ export function requiresTransform(ctx: Context, id: string) {
  * @param id Resolved id of the file.
  * @param imports List of imports.
  */
-export async function getEntryImports(
+async function getEntryImports(
   ctx: Context,
   id: string,
-  imports: readonly ImportSpecifier[],
+  imports: readonly ImportSpecifier[]
 ): Promise<string[]> {
   try {
     return await imports.reduce(
@@ -161,7 +174,7 @@ export async function getEntryImports(
         if (resolvedPath && ctx.entries.has(resolvedPath)) (await out).push(resolvedPath);
         return out;
       },
-      Promise.resolve([] as string[]),
+      Promise.resolve([] as string[])
     );
   } catch {
     return [];
@@ -172,9 +185,8 @@ export async function getEntryImports(
  * Creates a statement to reexport named imports.
  * @param exports List of exports extracted by es-module-lexer.
  */
-export function createReexportStatement(exports: readonly ExportSpecifier[]) {
+function createReexportStatement(exports: readonly ExportSpecifier[]) {
   const namedExports = exports
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     .filter((e) => e.n !== undefined && e.n !== 'default' && e.ln === undefined)
     .map(({ n }) => n);
   if (namedExports.length === 0) return '';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRefs } from 'vue';
+import { computed, ref, toRefs, useTemplateRef } from 'vue';
 import { useRoute } from 'vue-router';
 import type { TransformData } from 'vite-plugin-entry-shaking';
 
@@ -15,14 +15,14 @@ import Transform from './Transform.vue';
 import TransformDetails from './TransformDetails.vue';
 
 const route = useRoute();
-const dialogRef = ref<InstanceType<typeof Dialog> | null>(null);
+const dialogRef = useTemplateRef<InstanceType<typeof Dialog>>('dialogRef');
 const ctxStore = toRefs(store);
 const source = computed(() =>
   [...ctxStore.transforms.value.entries()].map(([path, transform]) => ({
     ...transform,
     absolutePath: path,
     relativePath: relativePath(store.root, path),
-  })),
+  }))
 );
 
 const defaultFilters: string[] = [];
@@ -33,12 +33,7 @@ const { id, title, sort, columns, items, matched, methods } = useBrowserData({
   filterFn: () => true,
   defaultFilters,
   columns: {
-    icon: {
-      label: '',
-      width: '2.5rem',
-      minWidth: '100px',
-      class: 'no-padding',
-    },
+    icon: { label: '', width: '2.5rem', minWidth: '100px', class: 'no-padding' },
     timestamp: {
       label: 'Time',
       class: 'centered',
@@ -57,11 +52,7 @@ const { id, title, sort, columns, items, matched, methods } = useBrowserData({
       ascLabel: 'Show slowest first',
       descLabel: 'Show fastest first',
     },
-    id: {
-      label: 'File',
-      width: '1fr',
-      searchable: true,
-    },
+    id: { label: 'File', width: '1fr', searchable: true },
   },
 });
 

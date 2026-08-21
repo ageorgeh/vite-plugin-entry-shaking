@@ -6,6 +6,7 @@ import type {
   FinalPluginOptions,
   PluginEntries,
   PluginMetrics,
+  PluginTransforms,
 } from './types';
 
 import { Logger } from './logger';
@@ -49,6 +50,9 @@ export class Context {
   /** Plugin's Event Bus. */
   public eventBus?: EventBus;
 
+  /** Plugin's transforms. */
+  public transforms: PluginTransforms = new Map();
+
   /** Plugin's metrics. */
   public metrics: PluginMetrics = {
     analysis: 0,
@@ -65,7 +69,7 @@ export class Context {
    */
   constructor(
     public options: Required<FinalPluginOptions>,
-    public config: ResolvedConfig,
+    public config: ResolvedConfig
   ) {
     this.logger = new Logger(config.logger, false);
     this.logger.info('Plugin configuration resolved');

@@ -1,9 +1,11 @@
 import type { ModuleNode, Plugin, ResolvedConfig } from 'vite';
 import type {
   Diagnostic,
+  DiagnosticsConfig,
   PluginMetrics,
   PluginEntries,
   PluginOptions,
+  PluginTransforms,
   DebuggerEvents,
   EntryData,
   TransformData,
@@ -11,6 +13,7 @@ import type {
   EntryExports,
   LogLevel,
   Log,
+  ImportParams,
 } from './types';
 
 import { Context } from './context';
@@ -19,9 +22,11 @@ import { loadDebugger } from './utils';
 
 export type {
   Diagnostic,
+  DiagnosticsConfig,
   PluginEntries,
   PluginMetrics,
   PluginOptions,
+  PluginTransforms,
   DebuggerEvents,
   EntryData,
   TransformData,
@@ -30,6 +35,7 @@ export type {
   LogLevel,
   Log,
   Context,
+  ImportParams,
 };
 
 export { DiagnosticKinds } from './diagnostics';
@@ -109,4 +115,5 @@ export function createEntryShakingPlugin(userOptions: PluginOptions): Plugin[] {
   ];
 }
 
+/** @alias */
 export default createEntryShakingPlugin;

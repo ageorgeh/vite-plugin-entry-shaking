@@ -1,4 +1,4 @@
-import type { HMRBroadcaster, ViteDevServer } from 'vite';
+import type { NormalizedHotChannel, ViteDevServer } from 'vite';
 import type { Context } from 'vite-plugin-entry-shaking';
 import type { ConsumerPackageInfo } from '../types';
 import { wsMessageName, READY } from '../shared';
@@ -15,7 +15,7 @@ const _ = wsMessageName;
 export function createChannel(
   { hot, config }: ViteDevServer,
   ctx: Context,
-  consumer: ConsumerPackageInfo,
+  consumer: ConsumerPackageInfo
 ) {
   subscribeToEventBus(hot, ctx);
   const { root } = config;
@@ -28,16 +28,11 @@ export function createChannel(
         consumer,
         entries: ctx.entries,
         metrics: ctx.metrics,
+        transforms: ctx.transforms,
         logs: ctx.logger.logs,
-        options: {
-          diagnostics: ctx.options.diagnostics,
-          debug: ctx.options.debug,
-        },
-        diagnostics: {
-          list: ctx.diagnostics.list,
-          listPerPath: ctx.diagnostics.listPerPath,
-        },
-      }),
+        options: { diagnostics: ctx.options.diagnostics, debug: ctx.options.debug },
+        diagnostics: { list: ctx.diagnostics.list, listPerPath: ctx.diagnostics.listPerPath },
+      })
     );
   });
 }
@@ -49,7 +44,7 @@ export function createChannel(
  * @param ws Vite's Web Socket server.
  * @param ctx Detached plugin context.
  */
-function subscribeToEventBus(hot: HMRBroadcaster, ctx: Context) {
+function subscribeToEventBus(hot: NormalizedHotChannel, ctx: Context) {
   ctx.eventBus?.subscribe((event, data) => {
     hot.send(_(event), JSONMap.stringify(data.length > 1 ? [...data] : data[0]));
   });

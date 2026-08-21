@@ -27,7 +27,7 @@ free to create a
 ## Pre-requisites
 
 This project is written in TypeScript and uses [Node.js](https://nodejs.org/en/download) as a
-JavaScript runtime and [pnpm](https://pnpm.io/fr/installation) as a package manager. Please make
+JavaScript runtime and [pnpm](https://pnpm.io/installation) as a package manager. Please make
 sure those are installed and that their versions match the ones specified in the `engines` field of
 the root `package.json` file.
 
@@ -40,8 +40,8 @@ pnpm -v
 
 This project also uses:
 
-- [ESLint](https://eslint.org/docs/latest/use/getting-started) as a linter
-- [Biome](https://biomejs.dev/) as a formatter
+- [oxlint](https://oxc.rs/docs/guide/usage/linter) as a linter
+- [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) as a formatter
 - [Vitest](https://vitest.dev) as a test framework
 
 It is recommended (but optional) to plug these tools into your IDE by using their respective
@@ -88,7 +88,7 @@ You can then start developing by running the following command from the `package
 pnpm dev
 ```
 
-This will start [unbuild](https://github.com/unjs/unbuild)'s passive watcher so that you can test
+This will start [obuild](https://github.com/unjs/obuild)'s passive watcher so that you can test
 your changes without having to actually rebuild anything. When the passive watcher is launched, you
 can test your changes against on of the provided
 [examples](https://github.com/Dschungelabenteuer/vite-plugin-entry-shaking/tree/main/examples).
@@ -108,8 +108,8 @@ pnpm check
 
 This should trigger a series of actions that you may also launch manually:
 
-1. Running biome to format code: `pnpm format`
-2. Running ESLint to lint code: `pnpm lint`
+1. Running oxfmt to format code: `pnpm format`
+2. Running oxlint to lint code: `pnpm lint`
 3. Running tests through Vitest: `pnpm test`
 
 ## Adding a changeset

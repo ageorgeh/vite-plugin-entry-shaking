@@ -1,73 +1,73 @@
 {
   "name": "vite-plugin-entry-shaking",
-  "type": "module",
   "version": "0.5.2",
   "description": "Mimic tree-shaking behaviour when importing code from an entry file in development mode.",
-  "author": "Charles Gruenais",
-  "license": "MIT",
+  "keywords": [
+    "entry",
+    "tree shaking",
+    "vite",
+    "vite-plugin"
+  ],
   "homepage": "https://github.com/Dschungelabenteuer/vite-plugin-entry-shaking/tree/main/#readme",
+  "bugs": {
+    "url": "https://github.com/Dschungelabenteuer/vite-plugin-entry-shaking/issues"
+  },
+  "license": "MIT",
+  "author": "Charles Gruenais",
   "repository": {
     "type": "git",
     "url": "https://github.com/Dschungelabenteuer/vite-plugin-entry-shaking",
     "directory": "packages/core"
   },
-  "bugs": {
-    "url": "https://github.com/Dschungelabenteuer/vite-plugin-entry-shaking/issues"
-  },
-  "keywords": ["vite", "vite-plugin", "entry", "tree shaking"],
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs",
       "import": "./dist/index.mjs"
     }
   },
-  "main": "src/index.ts",
-  "types": "src/index.ts",
-  "files": ["dist"],
-  "engines": {
-    "node": "^14.18.0 || >=16.0.0"
-  },
   "publishConfig": {
-    "main": "dist/index.cjs",
-    "module": "dist/index.mjs",
-    "types": "dist/index.d.ts"
+    "main": "dist/index.mjs",
+    "types": "dist/index.d.mts"
   },
   "scripts": {
-    "dev": "pnpm unbuild --stub",
-    "build": "pnpm unbuild",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "dev": "pnpm obuild --stub",
+    "build": "pnpm obuild",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   },
+  "dependencies": {
+    "es-module-lexer": "catalog:",
+    "magic-string": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "esbuild": "catalog:",
+    "obuild": "catalog:",
+    "tinyglobby": "catalog:",
+    "ts-dedent": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
   "peerDependencies": {
     "vite": ">=5.1.0"
   },
-  "dependencies": {
-    "es-module-lexer": "^1.5.4",
-    "magic-string": "^0.30.11"
-  },
   "optionalDependencies": {
-    "esbuild": "^0.23.1",
-    "fast-glob": "^3.3.2",
+    "esbuild": "catalog:",
+    "tinyglobby": "catalog:",
     "vite-plugin-entry-shaking-debugger": "workspace:*"
   },
-  "devDependencies": {
-    "@types/node": "^22.5.5",
-    "@vitest/coverage-istanbul": "^2.1.1",
-    "@yungezeit/eslint-typescript": "^0.0.12",
-    "esbuild": "^0.23.1",
-    "eslint": "^9.11.0",
-    "eslint-config-prettier": "^9.1.0",
-    "fast-glob": "^3.3.2",
-    "globals": "^15.9.0",
-    "ts-dedent": "^2.2.0",
-    "typescript": "^5.6.2",
-    "unbuild": "^2.0.0",
-    "vite": "^5.4.7",
-    "vite-plugin-entry-shaking-debugger": "workspace:*",
-    "vitest": "^2.1.1"
+  "engines": {
+    "node": "^14.18.0 || >=16.0.0"
   }
 }

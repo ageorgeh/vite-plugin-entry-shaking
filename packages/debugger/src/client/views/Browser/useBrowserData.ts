@@ -27,11 +27,6 @@ export type SortableColumn<T extends BrowserData> =
       [K in keyof T['columns'] as T['columns'][K]['sortable'] extends true ? K : never]: true;
     };
 
-/** Type utility that returns keys of columns that may be searched through. */
-export type SearchableColumn<T extends BrowserData> = keyof {
-  [K in keyof T['columns'] as T['columns'][K]['searchable'] extends true ? K : never]: true;
-};
-
 /**
  * Composable used to abstract common logic used on browser views.
  * @param data Data of the browser view.
@@ -44,7 +39,7 @@ export function useBrowserData<
   const sortDirection = ref<SortDirection>('asc');
   const sortColumn = ref<SortableColumn<T> | undefined>(undefined);
   const search = ref<string | undefined>(undefined);
-  const filters = ref<T['defaultFilters']>(data.defaultFilters);
+  const filters: Ref<T['defaultFilters']> = ref(data.defaultFilters);
   const matched = computed<number>(() => items.value.length);
   const searchColumns = getSearchableColumns(data.columns);
   const items = computed<Item[]>(() => {
@@ -66,10 +61,7 @@ export function useBrowserData<
       return 0;
     });
 
-  const sort = computed(() => ({
-    column: sortColumn.value,
-    direction: sortDirection.value,
-  }));
+  const sort = computed(() => ({ column: sortColumn.value, direction: sortDirection.value }));
 
   const matchesSearch = (item: Item) =>
     !(
@@ -92,10 +84,7 @@ export function useBrowserData<
     search.value = searched.length ? searched : undefined;
   };
 
-  const methods = {
-    onSortChange,
-    onSearch,
-  };
+  const methods = { onSortChange, onSearch };
 
   return {
     /** ID of the browser. */

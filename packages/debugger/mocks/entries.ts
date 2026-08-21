@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 
 import type { Context, EntryData, EntryExports, WildcardExports } from 'vite-plugin-entry-shaking';
-import { getRandomProjectPath } from './utils';
+import { getRandomProjectPath } from './utils.ts';
 
 const mockedEntryCount = 28;
 
@@ -34,7 +34,7 @@ function mockWildcardExports(): WildcardExports {
     named: new Map(
       new Array(numberOfNamedExports)
         .fill(0)
-        .map(() => [faker.lorem.word(), getRandomProjectPath()]),
+        .map(() => [faker.lorem.word(), getRandomProjectPath()])
     ),
     direct: new Array(numberOfDirectExports).fill(0).map(() => getRandomProjectPath()),
   };
@@ -55,11 +55,11 @@ function mockExports(): EntryExports {
           selfDefined,
         },
       ];
-    }),
+    })
   );
 }
 
-export let diagnosticsCount = 0;
+let diagnosticsCount = 0;
 
 export const entries: Context['entries'] = new Map(
   new Array(mockedEntryCount).fill(0).map((): [string, EntryData] => {
@@ -89,5 +89,5 @@ export const entries: Context['entries'] = new Map(
         self: Math.min(timeOne, timeTwo),
       },
     ];
-  }),
+  })
 );
